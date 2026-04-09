@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda de Ropa Melisa 🌸</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/1170/1170678.png">
+
+    <style>
+        :root {
+            --primary: #111;
+            --accent: #f4cfdf;
+            --bg: #ffffff;
+            --gray: #f4f4f4;
+            --whatsapp: #25d366;
+        }
+
+        body { 
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            margin: 0; background: var(--bg); color: var(--primary); 
+            padding-bottom: 90px; overflow-x: hidden;
+        }
+
+        /* HEADER MINIMALISTA */
+        header { 
+            padding: 30px 20px; text-align: center; border-bottom: 1px solid #eee;
+            background: var(--bg); position: sticky; top: 0; z-index: 100;
+        }
+        header h1 { margin: 0; font-weight: 300; letter-spacing: 5px; font-size: 1.3rem; text-transform: uppercase; }
+
+        /* NAVEGACIÓN */
+        .nav-boutique { 
+            display: flex; justify-content: center; gap: 20px; padding: 15px; 
+            background: var(--bg); border-bottom: 1px solid #eee; overflow-x: auto;
+        }
+        .nav-boutique button { 
+            background: none; border: none; font-size: 0.75rem; letter-spacing: 1px; 
+            cursor: pointer; color: #999; text-transform: uppercase; transition: 0.3s;
+        }
+        .nav-boutique button.active { color: #000; font-weight: bold; border-bottom: 2px solid #000; }
+
+        /* GRID DE ROPA */
+        .contenedor { padding: 10px; }
+        .grid-ropa { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .card-ropa { border: 1px solid #eee; display: flex; flex-direction: column; background: #fff; }
+        
+        /* Contenedor de Imagen con Efecto Galería */
+        .img-box { 
+            position: relative; width: 100%; height: 240px; background: var(--gray); overflow: hidden; 
+        }
+        .img-ropa { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .card-ropa:hover .img-ropa { transform: scale(1.05); }
+
+        .indicador-galeria {
+            position: absolute; bottom: 10px; width: 100%; display: flex; justify-content: center; gap: 5px;
+        }
+        .punto { width: 5px; height: 5px; background: rgba(255,255,255,0.6); border-radius: 50%; }
+
+        .info { padding: 12px; text-align: center; }
+        .info h3 { font-size: 0.8rem; margin: 0; font-weight: 400; text-transform: capitalize; min-height: 35px; }
+        .info .precio { display: block; margin: 8px 0; font-weight: bold; font-size: 1rem; }
+
+        /* SELECCIÓN DE TALLA */
+        .select-talla { 
+            width: 100%; padding: 8px; font-size: 0.7rem; border: 1px solid #ddd; 
+            margin-bottom: 10px; outline: none; background: #fff;
+        }
+
+        .btn-add { 
+            background: #000; color: #fff; border: none; width: 100%; 
+            padding: 12px; font-size: 0.7rem; font-weight: bold; cursor: pointer; letter-spacing: 1px;
+        }
+
+        /* FOOTER FLOTANTE */
+        .footer-car { 
+            position: fixed; bottom: 0; width: 100%; background: #000; color: #fff; 
+            padding: 20px; display: flex; justify-content: space-between; 
+            box-sizing: border-box; z-index: 1000; cursor: pointer;
+        }
+
+        /* PANTALLA CARRITO (MODAL COMPLETO) */
+        #pantalla-car { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #fff; z-index: 2000; padding: 25px; box-sizing: border-box; overflow-y: auto; 
+        }
+        .btn-cerrar { float: right; font-size: 2rem; border: none; background: none; cursor: pointer; color: #000; }
+
+        .item-selección { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 0; border-bottom: 1px solid #eee; 
+        }
+        .tag-talla { background: var(--gray); padding: 3px 8px; font-size: 0.65rem; border-radius: 4px; font-weight: bold; }
+
+        /* FORMULARIO */
+        .campo { margin-top: 20px; }
+        .campo label { display: block; font-size: 0.7rem; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; color: #555; }
+        .campo input, .campo select, .campo textarea { 
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 0; box-sizing: border-box; font-size: 1rem;
+        }
+
+        .btn-whatsapp { 
+            background: var(--whatsapp); color: #fff; border: none; width: 100%; 
+            padding: 18px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>TIENDA DE ROPA MELISA</h1>
+</header>
+
+<div class="nav-boutique">
+    <button class="active" onclick="filtrar('todos')">Todos</button>
+    <button onclick="filtrar('mujer')">Mujer</button>
+    <button onclick="filtrar('niñas')">Niñas</button>
+</div>
+
+<div class="contenedor">
+    <div class="grid-ropa" id="lista-p"></div>
+</div>
+
+<div class="footer-car" onclick="abrirCarrito()">
+    <span>MI BOLSA (<span id="count">0</span>)</span>
+    <strong>RD$ <span id="total-f">0</span></strong>
+</div>
+
+<div id="pantalla-car">
+    <button class="btn-cerrar" onclick="cerrar()">✕</button>
+    <h2 style="font-weight: 300; letter-spacing: 2px; margin-top: 40px;">MI SELECCIÓN</h2>
+    
+    <div id="lista-items"></div>
+    
+    <div style="text-align: right; padding: 20px 0; border-top: 2px solid #000; margin-top: 10px;">
+        <h2 style="margin:0;">Total: RD$ <span id="total-m">0</span></h2>
+    </div>
+
+    <div class="campo">
+        <label>Nombre Completo</label>
+        <input type="text" id="nombre-cliente" placeholder="¿A nombre de quién?">
+    </div>
+
+    <div class="campo">
+        <label>Método de Entrega</label>
+        <select id="entrega">
+            <option value="Retiro en Tienda">Pasaré a recoger (Tienda)</option>
+            <option value="Delivery">Solicitar Delivery (Costo extra)</option>
+        </select>
+    </div>
+
+    <div class="campo">
+        <label>Notas Adicionales</label>
+        <textarea id="nota" rows="2" placeholder="Ej: Color preferido, o si es para un regalo..."></textarea>
+    </div>
+
+    <button class="btn-whatsapp" onclick="enviarWhatsApp()">ENVIAR SOLICITUD WHATSAPP</button>
+    <p style="font-size: 0.7rem; text-align: center; color: #999; margin-top: 15px;">* Melisa confirmará disponibilidad de tallas al recibir el mensaje.</p>
+</div>
+
+<script>
+    const productos = [
+        { id: 1, nombre: "Vestido Midi Soft", precio: 2200, cat: "mujer", img: "https://images.pexels.com/photos/1103928/pexels-photo-1103928.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: 2, nombre: "Blusa Lino Minimal", precio: 1100, cat: "mujer", img: "https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: 3, nombre: "Vestido Rosa Niña", precio: 1500, cat: "niñas", img: "https://images.pexels.com/photos/1619690/pexels-photo-1619690.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: 4, nombre: "Jean High Waist", precio: 1900, cat: "mujer", img: "https://images.pexels.com/photos/1082528/pexels-photo-1082528.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: 5, nombre: "Top Tejido Punto", precio: 900, cat: "mujer", img: "https://images.pexels.com/photos/7622238/pexels-photo-7622238.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: 6, nombre: "Conjunto Tutu Kids", precio: 1300, cat: "niñas", img: "https://images.pexels.com/photos/1104007/pexels-photo-1104007.jpeg?auto=compress&cs=tinysrgb&w=600" }
+    ];
+
+    let bolsa = [];
+
+    function filtrar(cat) {
+        const items = (cat === 'todos') ? productos : productos.filter(p => p.cat === cat);
+        const grid = document.getElementById('lista-p');
+        grid.innerHTML = items.map(p => `
+            <div class="card-ropa">
+                <div class="img-box">
+                    <img src="${p.img}" class="img-ropa" onerror="this.src='https://via.placeholder.com/300x400?text=Melisa+Boutique'">
+                    <div class="indicador-galeria"><div class="punto"></div><div class="punto"></div><div class="punto"></div></div>
+                </div>
+                <div class="info">
+                    <h3>${p.nombre}</h3>
+                    <span class="precio">RD$ ${p.precio}</span>
+                    <select class="select-talla" id="talla-${p.id}">
+                        <option value="S">Talla S</option>
+                        <option value="M">Talla M</option>
+                        <option value="L">Talla L</option>
+                        <option value="XL">Talla XL</option>
+                        <option value="Única">Talla Única</option>
+                    </select>
+                    <button class="btn-add" onclick="agregar(${p.id})">AÑADIR A BOLSA</button>
+                </div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.nav-boutique button').forEach(b => b.classList.remove('active'));
+        if(event && event.target) event.target.classList.add('active');
+    }
+
+    function agregar(id) {
+        const p = productos.find(x => x.id === id);
+        const talla = document.getElementById(`talla-${id}`).value;
+        bolsa.push({ ...p, talla });
+        actualizarUI();
+        
+        // Efecto visual rápido
+        const btn = event.target;
+        btn.innerText = "¡AÑADIDO!";
+        setTimeout(() => btn.innerText = "AÑADIR A BOLSA", 800);
+    }
+
+    function actualizarUI() {
+        document.getElementById('count').innerText = bolsa.length;
+        let total = bolsa.reduce((acc, p) => acc + p.precio, 0);
+        document.getElementById('total-f').innerText = total;
+        document.getElementById('total-m').innerText = total;
+    }
+
+    function abrirCarrito() {
+        const lista = document.getElementById('lista-items');
+        lista.innerHTML = bolsa.length ? "" : "<p style='text-align:center; font-size:0.8rem; margin-top:20px;'>Tu bolsa está vacía.</p>";
+        bolsa.forEach((p, index) => {
+            lista.innerHTML += `
+                <div class="item-selección">
+                    <div>
+                        <span style="font-size:0.85rem; display:block;">${p.nombre}</span>
+                        <span class="tag-talla">TALLA: ${p.talla}</span>
+                    </div>
+                    <div>
+                        <span style="font-size:0.9rem; font-weight:bold;">RD$ ${p.precio}</span>
+                        <button onclick="quitar(${index})" style="border:none; color:#ff4444; background:none; margin-left:15px; font-size:1rem;">✕</button>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('pantalla-car').style.display = 'block';
+    }
+
+    function quitar(index) {
+        bolsa.splice(index, 1);
+        actualizarUI();
+        abrirCarrito();
+    }
+
+    function cerrar() { document.getElementById('pantalla-car').style.display = 'none'; }
+
+    function enviarWhatsApp() {
+        const nombre = document.getElementById('nombre-cliente').value;
+        if(!nombre) return alert("Por favor, pon tu nombre.");
+        if(bolsa.length === 0) return alert("La bolsa está vacía.");
+        
+        const entrega = document.getElementById('entrega').value;
+        const nota = document.getElementById('nota').value;
+        
+        let msg = `*SOLICITUD DE PEDIDO - MELISA BOUTIQUE*%0A*Cliente:* ${nombre}%0A*Método:* ${entrega}%0A%0A*PRENDAS:*%0A`;
+        bolsa.forEach(p => {
+            msg += `- ${p.nombre} (Talla: ${p.talla})%0A`;
+        });
+        if(nota) msg += `%0A*NOTAS:* ${nota}%0A`;
+        msg += `%0A*TOTAL ESTIMADO: RD$ ${document.getElementById('total-m').innerText}*`;
+        
+        // Número de Melisa (Cámbialo por el real)
+        window.open(`https://wa.me/18097214456?text=${msg}`);
+    }
+
+    filtrar('todos');
+</script>
+</body>
+</html>
